@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "battery-aging-model"
+version = "0.1.0"
+authors = [
+    { name = "Tatjana Dabrowski" },
+    { name = "Michael Schwalm" },
+    { name = "Julian Daus" },
+]
+maintainers = [
+    { name = "Tatjana Dabrowski", email = "tatjana.dabrowski@iee.fraunhofer.de" },
+    { name = "Michael Schwalm", email = "michael.schwalm@iee.fraunhofer.de" },
+]
+description = "Electrical, thermal, and aging simulation models for lithium-ion batteries and battery packs, including pandapower integration"
+readme = "README.md"
+license = "BSD-3-Clause"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "pandas",
+    "openpyxl",
+    "pandapower",
+]
+
+[project.urls]
+Repository = "https://github.com/e2nIEE/battery_model"
+Documentation = "https://github.com/e2nIEE/battery_model/tree/main/docs"
+Issues = "https://github.com/e2nIEE/battery_model/issues"
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

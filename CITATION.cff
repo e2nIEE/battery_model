@@ -1,0 +1,58 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the information provided below."
+type: software
+title: "Battery Aging Model"
+version: 0.1.0
+repository-code: "https://github.com/e2nIEE/battery_model"
+date-released: "2026-12-15"
+license: BSD-3-Clause
+authors:
+  - family-names: "Dabrowski"
+    given-names: "Tatjana"
+    affiliation: "Fraunhofer Institute for Energy Economics and Energy System Technology (IEE)"
+    orcid: "https://orcid.org/0009-0007-0350-6612"
+  - family-names: "Schwalm"
+    given-names: "Michael"
+    affiliation: "Fraunhofer Institute for Energy Economics and Energy System Technology (IEE)"
+  - family-names: "Daus"
+    given-names: "Julian"
+contact:
+  - family-names: "Dabrowski"
+    given-names: "Tatjana"
+    email: "tatjana.dabrowski@iee.fraunhofer.de"
+  - family-names: "Schwalm"
+    given-names: "Michael"
+    email: "michael.schwalm@iee.fraunhofer.de"
+abstract: >
+  A reduced-order aging model for lithium-ion battery cells is presented,
+  combining an equivalent circuit model, a lumped thermal model, and
+  simplified physics-based descriptions of solid-electrolyte interphase
+  growth and particle cracking. Derived from the Battery Simulation Studio
+  (BaSiS) framework, the model aims to retain the dominant degradation
+  mechanisms while reducing computational complexity. It is parametrized
+  using experimental data from commercial Samsung INR21700-50E cells and
+  supports simulations of calendar and cycling aging. The model has been
+  evaluated against experimental aging measurements, demonstrating its
+  ability to reproduce capacity degradation during calendar aging and
+  capture the overall capacity evolution during cycling. The Python
+  implementation provides an open-source tool for computationally efficient
+  battery aging simulations and supports reproducibility and further research.
+keywords:
+  - "lithium-ion battery"
+  - "battery aging"
+  - "equivalent circuit model"
+  - "solid-electrolyte interphase"
+  - "particle cracking"
+  - "calendar aging"
+  - "cycling aging"
+
+preferred-citation:
+  type: article
+  title: "A basic open-source aging model for lithium-ion battery cells"
+  authors:
+    - family-names: "Schwalm"
+      given-names: "Michael"
+    - family-names: "Shan"
+      given-names: "Weiwei"
+    - family-names: "Dabrowski"
+      given-names: "Tatjana"
