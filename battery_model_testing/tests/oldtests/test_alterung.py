@@ -5,7 +5,6 @@ import pandas as pd
 import pytest
 from pandapower.control import ConstControl
 from pandapower.timeseries import DFData, OutputWriter, run_timeseries
-
 from storage_controller_FB_AbA.alterungs_controller import (
     AlterungsController,
     AlterungsParameter,

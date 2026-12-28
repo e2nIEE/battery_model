@@ -11,23 +11,32 @@ Ablauf (siehe main):
     8 Auswertung                    -> erstelle_uebersicht, plotte_spannung, plotte_verlauf
 
 Aufruf:
-    python speicher_spannungsregelung.py
+    python tests/speicher_spannungsregelung.py
 """
 
 import copy
 import logging
+import sys
 from pathlib import Path
 
 import pandapower as pp
 import pandas as pd
 import plotly.graph_objects as go
 import simbench as sb
-from battery_pack_model.battery_pack_coupling import StorageSimulator
 from plotly.subplots import make_subplots
+from tqdm import tqdm
+
+# battery_model_testing/ in den Suchpfad, damit "storage_controller_FB_AbA" importierbar ist
+BASIS_ORDNER = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BASIS_ORDNER))
+
+from storage_controller_FB_AbA.alterungs_controller import vollzyklen
 from storage_controller_FB_AbA.storage_controller_boundaries import (
     StorageControllerBoundaries,
 )
 from storage_controller_FB_AbA.voltage_dependent_storage_controller import Storage
+
+from battery_pack_model.battery_pack_coupling import StorageSimulator
 
 # =============================================================================
 # 1 Eingaben
@@ -61,8 +70,8 @@ PACK_CONFIG = {
     "ambient_temperature": 298.15,   # Umgebungstemperatur [K]
 }
 
-# Ausgabe: Plots als HTML speichern und zusätzlich im Browser öffnen
-ERGEBNIS_ORDNER = Path(__file__).resolve().parent / "results"
+# Ausgabe: Plots (HTML) und Zeitreihen (CSV) speichern, Plots zusätzlich im Browser öffnen
+ERGEBNIS_ORDNER = BASIS_ORDNER / "results" / "battery_pack"
 PLOTS_ANZEIGEN = True
 
 # Zeitschritt [h]; SimBench-Profile und Controller rechnen beide fest mit 15 min
@@ -121,7 +130,7 @@ def rechne_referenz(net_basis: pp.pandapowerNet, profiles: dict, zeitschritte: r
     """Spannung vm_pu [pu] aller Busse ohne Speicher (Zeilen: Zeit, Spalten: Bus)."""
     net = copy.deepcopy(net_basis)
     vm_ref = []
-    for t in zeitschritte:
+    for t in tqdm(zeitschritte, desc="Referenz"):
         setze_zeitschritt(net, profiles, t)
         pp.runpp(net)
         vm_ref.append(net.res_bus.vm_pu.copy())
@@ -213,7 +222,7 @@ def simuliere(net: pp.pandapowerNet, profiles: dict, zeitschritte: range, zeit: 
     """
     packs = simulator.coupling.battery_packs
     ergebnisse = []
-    for t, zeitpunkt in zip(zeitschritte, zeit):
+    for t, zeitpunkt in tqdm(zip(zeitschritte, zeit), total=len(zeit), desc="Simulation"):
         # 1. Last und Erzeugung
         setze_zeitschritt(net, profiles, t)
 
@@ -254,11 +263,16 @@ def simuliere(net: pp.pandapowerNet, profiles: dict, zeitschritte: range, zeit: 
 
 def erstelle_uebersicht(net: pp.pandapowerNet, ergebnisse: pd.DataFrame, vm_ref: pd.DataFrame,
                         simulator: StorageSimulator, dt_h: float = DT_H) -> pd.DataFrame:
-    """Kennzahlen je Speicher: Spannung mit/ohne Speicher, Energiedurchsatz, SOH am Ende."""
+    """Kennzahlen je Speicher: Spannung mit/ohne Speicher, Energiedurchsatz, Alterung.
+
+    Das Batteriemodell rechnet nur den gesamten Kapazitätsverlust, deshalb gibt es hier keine
+    Aufteilung in zyklisch und kalendarisch wie in speicher_spannungsregelung_linear.py.
+    """
     zeilen = {}
     for idx, pack in simulator.coupling.battery_packs.items():
         name, bus = net.storage.at[idx, "name"], net.storage.at[idx, "bus"]
         verlauf = ergebnisse[ergebnisse.speicher == name]
+        e_nenn, soh = net.storage.at[idx, "max_e_mwh"], berechne_soh(pack)
         zeilen[name] = {
             "vm max ohne Speicher [pu]": vm_ref[bus].max(),
             "vm max mit Speicher [pu]": verlauf.vm_pu.max(),
@@ -266,7 +280,10 @@ def erstelle_uebersicht(net: pp.pandapowerNet, ergebnisse: pd.DataFrame, vm_ref:
             "vm min mit Speicher [pu]": verlauf.vm_pu.min(),
             "geladen [MWh]": verlauf.p_ist_mw.clip(lower=0).sum() * dt_h,
             "entladen [MWh]": -verlauf.p_ist_mw.clip(upper=0).sum() * dt_h,
-            "SOH am Ende [%]": berechne_soh(pack) * 100,
+            "Vollzyklen [-]": vollzyklen(verlauf.p_ist_mw.abs().sum() * dt_h, e_nenn),
+            "SOH-Verlust gesamt [%-Pkt.]": (1 - soh) * 100,
+            "SOH am Ende [%]": soh * 100,
+            "Kapazität am Ende [MWh]": e_nenn * soh,
         }
     return pd.DataFrame(zeilen)
 
@@ -281,14 +298,14 @@ def plotte_spannung(net: pp.pandapowerNet, ergebnisse: pd.DataFrame, vm_ref: pd.
         bus = net.storage.at[idx, "bus"]
         verlauf = ergebnisse[ergebnisse.speicher == namen[i]]
         fig.add_trace(go.Scatter(x=vm_ref.index, y=vm_ref[bus], name="ohne Speicher", legendgroup="ohne",
-                                 showlegend=i == 0, line=dict(color=GRAU, width=2)), row=i + 1, col=1)
+                                 showlegend=i == 0, line={"color": GRAU, "width": 2}), row=i + 1, col=1)
         fig.add_trace(go.Scatter(x=verlauf.zeit, y=verlauf.vm_pu, name=f"mit Speichern, Bus {bus}",
-                                 line=dict(color=FARBEN[i % len(FARBEN)], width=2)), row=i + 1, col=1)
+                                 line={"color": FARBEN[i % len(FARBEN)], "width": 2}), row=i + 1, col=1)
         for grenze in (ctrl.boundaries.undervoltage_pu, ctrl.boundaries.overvoltage_pu):
             fig.add_hline(y=grenze, line_dash="dot", line_width=1, line_color=GRAU, row=i + 1, col=1)
     fig.update_yaxes(tickformat=".3f")
     fig.update_layout(template="plotly_white", height=240 * len(namen) + 100, hovermode="x unified",
-                      legend=dict(orientation="h", y=-0.08))
+                      legend={"orientation": "h", "y": -0.08})
     return fig
 
 
@@ -298,10 +315,10 @@ def plotte_verlauf(ergebnisse: pd.DataFrame, spalte: str, titel: str, tickformat
     for i, name in enumerate(ergebnisse.speicher.unique()):
         verlauf = ergebnisse[ergebnisse.speicher == name]
         fig.add_trace(go.Scatter(x=verlauf.zeit, y=verlauf[spalte], name=name,
-                                 line=dict(color=FARBEN[i % len(FARBEN)], width=2)))
+                                 line={"color": FARBEN[i % len(FARBEN)], "width": 2}))
     fig.update_yaxes(title_text=titel, tickformat=tickformat)
     fig.update_layout(template="plotly_white", height=400, hovermode="x unified",
-                      legend=dict(orientation="h", y=-0.15))
+                      legend={"orientation": "h", "y": -0.15})
     return fig
 
 
@@ -343,9 +360,10 @@ def main() -> pd.DataFrame:
         "soh": plotte_verlauf(ergebnisse, "soh_percent", "SOH [%]", ".3f"),
     }
     ERGEBNIS_ORDNER.mkdir(parents=True, exist_ok=True)
+    ergebnisse.to_csv(ERGEBNIS_ORDNER / "ergebnisse.csv", index=False)
     for name, fig in plots.items():
         fig.write_html(ERGEBNIS_ORDNER / f"{name}.html", auto_open=PLOTS_ANZEIGEN)
-    print(f"\nPlots gespeichert in {ERGEBNIS_ORDNER}")
+    print(f"\nPlots und Zeitreihen gespeichert in {ERGEBNIS_ORDNER}")
     return ergebnisse
 
 
