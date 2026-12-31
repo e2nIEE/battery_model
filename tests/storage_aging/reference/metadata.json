@@ -1,0 +1,100 @@
+{
+  "python": "3.14.10",
+  "packages": {
+    "pandapower": "3.5.6",
+    "simbench": "1.6.3",
+    "pandas": "2.3.3",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "numba": "0.68.1"
+  },
+  "original_sha256": {
+    "alterungs_controller.py": "cf2ceeaf74944cc84d5b3428dfea1a0de99b08a53b1916eda4ea920d19de668c",
+    "voltage_dependent_storage_controller.py": "a8aaeb56a3760d6fba8b69a5b01e922a678bbae9a9b251664aaa3ccbfa07848d",
+    "storage_controller_boundaries.py": "06433bb38c3d59a7b287292b155f6d5c3bb2ecc6a04815dad1348646c74f4acc"
+  },
+  "scenarios": {
+    "synthetic": {
+      "voltage_limits": {
+        "2": [
+          0.9840108345148363,
+          0.9864045309611037,
+          1.0209712660962091,
+          1.0313970170965938
+        ],
+        "3": [
+          0.9807194955565572,
+          0.9835918692776617,
+          1.025061370917477,
+          1.0375662344935115
+        ]
+      },
+      "final": {
+        "0": {
+          "soh": 0.9731964153030541,
+          "equivalent_full_cycles": 6.3972397926454105,
+          "cycle_aging": 0.021324132642151366,
+          "calendar_aging": 0.005479452054794519,
+          "max_e_mwh": 1.9463928306061082,
+          "energy_throughput_mwh": 25.588959170581653
+        },
+        "1": {
+          "soh": 0.8739585500324725,
+          "equivalent_full_cycles": 6.168599373819943,
+          "cycle_aging": 0.020561997912733138,
+          "calendar_aging": 0.005479452054794519,
+          "max_e_mwh": 0.8739585500324725,
+          "energy_throughput_mwh": 12.337198747639889
+        }
+      }
+    },
+    "simbench": {
+      "voltage_limits": {
+        "15": [
+          1.0279030271748504,
+          1.0331517385501792,
+          1.054099800378605,
+          1.0580574737817454
+        ],
+        "68": [
+          1.0190550622182515,
+          1.0214639791332882,
+          1.0329027670479958,
+          1.0397153515889601
+        ],
+        "96": [
+          1.016441086521165,
+          1.0188916515854025,
+          1.0246895521012662,
+          1.0303866713777179
+        ]
+      },
+      "final": {
+        "0": {
+          "soh": 0.9998332244200152,
+          "equivalent_full_cycles": 1.7155961666666666,
+          "cycle_aging": 5.718653888888887e-05,
+          "calendar_aging": 0.00010958904109589039,
+          "max_e_mwh": 1.9996664488400304,
+          "energy_throughput_mwh": 6.862384666666667
+        },
+        "1": {
+          "soh": 0.9998460359589041,
+          "equivalent_full_cycles": 1.33125,
+          "cycle_aging": 4.4374999999999994e-05,
+          "calendar_aging": 0.00010958904109589039,
+          "max_e_mwh": 0.9998460359589041,
+          "energy_throughput_mwh": 2.6624999999999996
+        },
+        "2": {
+          "soh": 0.9998472859589042,
+          "equivalent_full_cycles": 1.2937500000000002,
+          "cycle_aging": 4.312499999999999e-05,
+          "calendar_aging": 0.00010958904109589039,
+          "max_e_mwh": 0.5999083715753425,
+          "energy_throughput_mwh": 1.5525
+        }
+      }
+    }
+  }
+}
